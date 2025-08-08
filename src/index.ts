@@ -7,7 +7,7 @@ const output = generate(`
 function main(): void {
     let one: int = 1;
     let two: int = one + one;
-    console.log(two);
+    return two
 }
 `);
 console.log(output);

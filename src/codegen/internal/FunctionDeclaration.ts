@@ -20,10 +20,6 @@ export default function FunctionDeclaration(node: ts.FunctionDeclaration, output
         }
     }
 
-    output.push("    pop rbp");
-    output.push("    .cfi_def_cfa 7, 8");
-    output.push(`    ret`);
-
     output.push(`    .cfi_endproc`);
     output.push(`.LFE${fnName}:`);
     output.push(`    .size ${fnName}, .-${fnName}`);

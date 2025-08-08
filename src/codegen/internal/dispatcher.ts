@@ -3,6 +3,9 @@ import FunctionDeclaration from "@codegen/internal/FunctionDeclaration.js"
 import VariableStatement from "@codegen/internal/VariableStatement.js"
 import VariableDeclaration from "@codegen/internal/VariableDeclaration.js"
 import BinaryExpression from "@codegen/internal/BinaryExpression.js"
+import NumericLiteral from "@codegen/internal/NumericLiteral.js"
+import Identifier from "@codegen/internal/Identifier.js"
+import ReturnStatement from "@codegen/internal/ReturnStatement.js"
 
 export default function dispatch(node: ts.Node, output: string[]): void {
     switch (node.kind) {
@@ -10,6 +13,9 @@ export default function dispatch(node: ts.Node, output: string[]): void {
         case ts.SyntaxKind.VariableStatement: VariableStatement(node as ts.VariableStatement, output); break;
         case ts.SyntaxKind.VariableDeclaration: VariableDeclaration(node as ts.VariableDeclaration, output); break;
         case ts.SyntaxKind.BinaryExpression: BinaryExpression(node as ts.BinaryExpression, output); break;
+        case ts.SyntaxKind.NumericLiteral: NumericLiteral(node as ts.NumericLiteral, output); break;
+        case ts.SyntaxKind.Identifier: Identifier(node as ts.Identifier, output); break;
+        case ts.SyntaxKind.ReturnStatement: ReturnStatement(node as ts.ReturnStatement, output); break;
         default:
             output.push(`; NOT IMPLEMENTED: ${ts.SyntaxKind[node.kind]} (${node.kind})`)
             break;

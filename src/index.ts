@@ -1,8 +1,13 @@
-// Your main code goes here.
+// Import globals to populate the global scope
+import './globals';
+import { generate } from '@codegen/index.js';
 
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-
-console.log("Hello, World!");
-console.log(`Edit ${__filename} to see changes.`);
+// Example usage of the global panic function
+const output = generate(`
+function main(): void {
+    let one: int = 1;
+    let two: int = one + one;
+    console.log(two);
+}
+`);
+console.log(output);

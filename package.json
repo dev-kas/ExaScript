@@ -1,37 +1,59 @@
 {
-  "name": "nodejs-typescript-template",
-  "version": "1.0.0",
-  "description": "A simple NodeJS + TypeScript template.",
+  "name": "exascript",
+  "version": "0.1.0",
+  "description": "A native TypeScript runtime that compiles TypeScript to assembly",
   "main": "dist/index.js",
   "type": "module",
+  "bin": {
+    "exac": "dist/cli.js"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "tsc && node dist/index.js"
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js --dev",
+    "start": "node .",
+    "type-check": "tsc --noEmit",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "prepare": "npm run build"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dev-kas/NodeJS-TypeScript.git"
+    "url": "git+https://github.com/dev-kas/ExaScript.git"
   },
   "keywords": [
-    "NodeJS-TypeScript",
-    "template",
-    "TypeScript",
-    "NodeJS"
+    "typescript",
+    "compiler",
+    "runtime",
+    "assembly",
+    "low-level"
   ],
   "author": {
     "name": "KAS Dev",
     "email": "owner@glitchiethedev.com",
     "url": "https://github.com/dev-kas"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/dev-kas/NodeJS-TypeScript/issues"
+    "url": "https://github.com/dev-kas/ExaScript/issues"
   },
-  "homepage": "https://github.com/dev-kas/NodeJS-TypeScript#readme",
+  "homepage": "https://github.com/dev-kas/ExaScript#readme",
   "devDependencies": {
-    "@types/node": "^20.14.2",
-    "typescript": "^5.4.5"
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.2.0",
+    "@typescript-eslint/eslint-plugin": "^8.39.0",
+    "@typescript-eslint/parser": "^8.39.0",
+    "esbuild": "^0.25.8",
+    "esbuild-node-tsc": "^2.0.5",
+    "eslint": "^9.32.0",
+    "eslint-config-prettier": "^10.1.8",
+    "jest": "^30.0.5",
+    "prettier": "^3.6.2",
+    "ts-jest": "^29.4.1",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "typescript": "^5.9.2"
   }
 }

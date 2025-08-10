@@ -4,12 +4,12 @@ import { generate } from '@codegen/index.js';
 
 // Example usage of the global panic function
 const output = generate(`
-function sum(x: int, y: int, z: int, w: int, v: int, u: int, t: int): int {
-    return x + y + z + w + v + u + t;
+function sum(a,b,c,d,e,f,g,h,i,j,k,l,m): int {
+    return a + b + c + d + e + f + g + h + i + j + k + l + m;
 }
 
 function main(): int {
-    return sum(1, 2, 3, 4, 5, 6, 7); // output: 28
+    return sum(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13);
 }
 `);
 console.log(output);

@@ -22,8 +22,14 @@ export default function FunctionDeclaration(node: ts.FunctionDeclaration, output
 
     // allocate space for local variables and parameters
     const localVars = countLocalVariables(node.body);
-    const totalStackSpace = (node.parameters.length + localVars) * 8; // 64-bit values (8 bytes)
-    if (totalStackSpace > 0) output.push(`    sub rsp, ${totalStackSpace}`);
+    const totalStackSpace = node.parameters.length + localVars; // 64-bit values (8 bytes)
+    if (totalStackSpace > 0) {
+        const alignedSlots = totalStackSpace % 2 === 0 ? totalStackSpace : totalStackSpace + 1;
+        const stackSpaceToAlloc = alignedSlots * 8;
+        if (stackSpaceToAlloc > 0) {
+            output.push(`    sub rsp, ${stackSpaceToAlloc}`);
+        }
+    }
 
     // move args from reg to the stack
     node.parameters.forEach((param, i) => {
@@ -31,8 +37,15 @@ export default function FunctionDeclaration(node: ts.FunctionDeclaration, output
             const paramName = param.name.escapedText.toString();
             const id = variableIdMap.size;
             variableIdMap.set(paramName, id);
+            const localParamOffset = (id + 1) * 8;
             if (i < argumentRegisters.length) {
-                output.push(`    mov QWORD PTR [rbp - ${(id + 1) * 8}], ${argumentRegisters[i]}`);
+                // register-based argument path
+                output.push(`    mov QWORD PTR [rbp - ${localParamOffset}], ${argumentRegisters[i]}`);
+            } else {
+                // stack-based argument path
+                const callerStackOffset = (i - 6 + 2) * 8;
+                output.push(`    mov r10, QWORD PTR [rbp + ${callerStackOffset}]`);
+                output.push(`    mov QWORD PTR [rbp - ${localParamOffset}], r10`);
             }
         }
     });

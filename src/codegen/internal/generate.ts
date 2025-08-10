@@ -1,5 +1,5 @@
 import ts from "typescript";
-import dispatch from "./dispatcher.js";
+import dispatch from "@codegen/internal/dispatcher.js";
 
 export default function generate(file: ts.SourceFile): string {
     let output: string[] = [];

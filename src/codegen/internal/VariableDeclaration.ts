@@ -1,6 +1,6 @@
 import ts from "typescript";
-import { variableIdMap } from "./variableMap.js";
-import dispatch from "./dispatcher.js";
+import { variableIdMap } from "@codegen/internal/constants.js";
+import dispatch from "@codegen/internal/dispatcher.js";
 
 export default function VariableDeclaration(node: ts.VariableDeclaration, output: string[]): void {
     if (node.initializer === undefined) {
@@ -12,7 +12,7 @@ export default function VariableDeclaration(node: ts.VariableDeclaration, output
         const id = variableIdMap.size;
         variableIdMap.set(name, id);
         dispatch(node.initializer, output);
-        output.push(`    mov DWORD PTR -${id * 4}[rbp], eax`);
+        output.push(`    mov QWORD PTR [rbp - ${(id + 1) * 8}], rax`);
     } else {
         throw new Error("Destructuring is not supported yet");
     }

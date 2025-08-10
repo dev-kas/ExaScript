@@ -15,7 +15,8 @@
     "test": "jest",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write \"src/**/*.ts\"",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "compile": "mkdir -p out && node . > out/program.s && gcc -c out/program.s -o out/program.o && gcc out/program.o -o out/$(node -e \"console.log(process.env.OUT || 'program')\")"
   },
   "repository": {
     "type": "git",

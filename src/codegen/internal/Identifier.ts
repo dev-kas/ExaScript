@@ -1,4 +1,4 @@
-import { variableIdMap } from "./variableMap.js";
+import { variableIdMap } from "@codegen/internal/constants.js";
 import ts from "typescript";
 
 export default function Identifier(node: ts.Identifier, output: string[]): void {
@@ -10,5 +10,5 @@ export default function Identifier(node: ts.Identifier, output: string[]): void 
     if (id === undefined) {
         throw new Error(`Identifier ${name} is not defined`);
     }
-    output.push(`    mov eax, DWORD PTR -${id * 4}[rbp]`);
+    output.push(`    mov rax, QWORD PTR [rbp - ${(id + 1) * 8}]`);
 }

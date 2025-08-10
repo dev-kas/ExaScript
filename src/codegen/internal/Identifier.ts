@@ -1,14 +1,11 @@
-import { variableIdMap } from "@codegen/internal/constants.js";
 import ts from "typescript";
+import { ScopeManager } from "@codegen/internal/scopeManager.js";
 
-export default function Identifier(node: ts.Identifier, output: string[]): void {
+export default function Identifier(node: ts.Identifier, output: string[], _scopeManager: ScopeManager): void {
     const name = node.escapedText.toString();
-    if (!variableIdMap.has(name)) {
+    const varInfo = _scopeManager.lookupVariable(name);
+    if (varInfo === undefined) {
         throw new Error(`Identifier ${name} is not defined`);
     }
-    const id = variableIdMap.get(name);
-    if (id === undefined) {
-        throw new Error(`Identifier ${name} is not defined`);
-    }
-    output.push(`    mov rax, QWORD PTR [rbp - ${(id + 1) * 8}]`);
+    output.push(`    mov rax, QWORD PTR [rbp - ${varInfo.offset}]`);
 }

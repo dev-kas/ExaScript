@@ -1,8 +1,11 @@
 import ts from "typescript";
 import dispatch from "@codegen/internal/dispatcher.js";
 import { argumentRegisters, variableIdMap } from "@codegen/internal/constants.js";
+import { ScopeManager } from "@codegen/internal/scopeManager.js";
 
-export default function FunctionDeclaration(node: ts.FunctionDeclaration, output: string[]): void {
+export default function FunctionDeclaration(node: ts.FunctionDeclaration, output: string[], _scopeManager: ScopeManager): void {
+    const scopeManager = new ScopeManager();
+
     const fnName = node.name?.escapedText || "UNK";
     // function prologue
     output.push(`    .globl ${fnName}`);
@@ -52,9 +55,7 @@ export default function FunctionDeclaration(node: ts.FunctionDeclaration, output
 
     // evaluate function body
     if (node.body) {
-        for (const stmt of node.body.statements) {
-            dispatch(stmt, output);
-        }
+        dispatch(node.body, output, scopeManager);
     }
 
     // function epilogue

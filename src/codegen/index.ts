@@ -1,5 +1,5 @@
-import getAST from "./internal/getAST.js"
-import internalGenerate from "./internal/generate.js"
+import getAST from "@codegen/internal/getAST.js"
+import internalGenerate from "@codegen/internal/generate.js"
 
 export function generate(source: string): string {
     // this function takes the source code

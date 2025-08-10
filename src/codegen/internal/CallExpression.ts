@@ -1,8 +1,9 @@
 import ts from "typescript"
 import dispatch from "@codegen/internal/dispatcher.js"
 import { argumentRegisters } from "@codegen/internal/constants.js";
+import { ScopeManager } from "@codegen/internal/scopeManager.js";
 
-export default function CallExpression(node: ts.CallExpression, output: string[]): void {
+export default function CallExpression(node: ts.CallExpression, output: string[], scopeManager: ScopeManager): void {
     const functionName = (node.expression as ts.Identifier).escapedText.toString();
     const numArgs = node.arguments.length;
     let isVariadic = false;
@@ -15,7 +16,7 @@ export default function CallExpression(node: ts.CallExpression, output: string[]
     let stackArgsPushed = 0;
     if (numArgs > argumentRegisters.length) {
         for (let i = numArgs - 1; i >= argumentRegisters.length; i--) {
-            dispatch(node.arguments[i] as ts.Expression, output);
+            dispatch(node.arguments[i] as ts.Expression, output, scopeManager);
             output.push(`    push rax`);
             stackArgsPushed++;
         }
@@ -31,7 +32,7 @@ export default function CallExpression(node: ts.CallExpression, output: string[]
     // pop args into regs
     const numRegisterArgs = Math.min(numArgs, argumentRegisters.length);
     for (let i = numRegisterArgs - 1; i >= 0; i--) {
-        dispatch(node.arguments[i] as ts.Expression, output);
+        dispatch(node.arguments[i] as ts.Expression, output, scopeManager);
         output.push(`    mov ${argumentRegisters[i]}, rax`);
     }
 

@@ -1,6 +1,7 @@
 import ts from "typescript";
 import dispatch from "@codegen/internal/dispatcher.js";
 import { stringLiterals, variableIdMap } from "@codegen/internal/constants.js";
+import { ScopeManager } from "@codegen/internal/scopeManager.js";
 
 export default function generate(file: ts.SourceFile): string {
     let output: string[] = [];
@@ -15,7 +16,7 @@ export default function generate(file: ts.SourceFile): string {
     output.push("    .text");
 
     for (const stmt of file.statements) {
-        dispatch(stmt, output);
+        dispatch(stmt, output, new ScopeManager());
     }
 
     // .rodata section for strings

@@ -1,10 +1,11 @@
 import ts from "typescript";
 import dispatch from "@codegen/internal/dispatcher.js";
+import { ScopeManager } from "@codegen/internal/scopeManager.js";
 
-export default function BinaryExpression(node: ts.BinaryExpression, output: string[]): void {
-    dispatch(node.left, output);
+export default function BinaryExpression(node: ts.BinaryExpression, output: string[], scopeManager: ScopeManager): void {
+    dispatch(node.left, output, scopeManager);
     output.push("    push rax");
-    dispatch(node.right, output);
+    dispatch(node.right, output, scopeManager);
 
     switch (node.operatorToken.kind) {
         case ts.SyntaxKind.PlusToken:

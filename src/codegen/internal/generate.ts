@@ -1,18 +1,30 @@
 import ts from "typescript";
 import dispatch from "@codegen/internal/dispatcher.js";
+import { stringLiterals, variableIdMap } from "@codegen/internal/constants.js";
 
 export default function generate(file: ts.SourceFile): string {
     let output: string[] = [];
+
+    // reset static data for each new file
+    stringLiterals.clear();
+    variableIdMap.clear();
 
     // Metadata
     output.push(`    .file ${JSON.stringify(file.fileName)}`);
     output.push("    .intel_syntax noprefix");
     output.push("    .text");
-    output.push("    .globl main");
-    output.push("    .type main, @function");
 
     for (const stmt of file.statements) {
         dispatch(stmt, output);
+    }
+
+    // .rodata section for strings
+    if (stringLiterals.size > 0) {
+        output.push("    .section .rodata");
+        for (const [literal, label] of stringLiterals) {
+            output.push(`${label}:`)
+            output.push(`    .asciz ${JSON.stringify(literal)}`);
+        }
     }
 
     output.push(`    .ident ${JSON.stringify(exa.ident)}`);

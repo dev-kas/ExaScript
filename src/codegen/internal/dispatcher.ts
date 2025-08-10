@@ -7,6 +7,8 @@ import CallExpression from "@codegen/internal/CallExpression.js"
 import NumericLiteral from "@codegen/internal/NumericLiteral.js"
 import Identifier from "@codegen/internal/Identifier.js"
 import ReturnStatement from "@codegen/internal/ReturnStatement.js"
+import StringLiteral from "@codegen/internal/StringLiteral.js"
+import ExpressionStatement from "@codegen/internal/ExpressionStatement.js"
 
 export default function dispatch(node: ts.Node, output: string[]): void {
     switch (node.kind) {
@@ -18,8 +20,10 @@ export default function dispatch(node: ts.Node, output: string[]): void {
         case ts.SyntaxKind.NumericLiteral: NumericLiteral(node as ts.NumericLiteral, output); break;
         case ts.SyntaxKind.Identifier: Identifier(node as ts.Identifier, output); break;
         case ts.SyntaxKind.ReturnStatement: ReturnStatement(node as ts.ReturnStatement, output); break;
+        case ts.SyntaxKind.StringLiteral: StringLiteral(node as ts.StringLiteral, output); break;
+        case ts.SyntaxKind.ExpressionStatement: ExpressionStatement(node as ts.ExpressionStatement, output); break;
         default:
-            output.push(`; NOT IMPLEMENTED: ${ts.SyntaxKind[node.kind]} (${node.kind})`)
-            break;
+            console.error(node);
+            throw new Error(`Not implemented: ${ts.SyntaxKind[node.kind]} (${node.kind}) at ${node.pos}:${node.end}`);
     }
 }

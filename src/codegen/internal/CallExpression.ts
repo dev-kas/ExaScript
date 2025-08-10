@@ -5,33 +5,44 @@ import { argumentRegisters } from "@codegen/internal/constants.js";
 export default function CallExpression(node: ts.CallExpression, output: string[]): void {
     const functionName = (node.expression as ts.Identifier).escapedText.toString();
     const numArgs = node.arguments.length;
-    let stackSpaceAllocated = 0;
+    let isVariadic = false;
+
+    // TODO: parse imported header files and then find variadic functions then compare with name and check.
+    // in this early stage of development, we'll use a hardcoded dictionary
+    const variadics = new Set(["printf"]);
+    isVariadic = variadics.has(functionName);
+
+    let stackArgsPushed = 0;
+    if (numArgs > argumentRegisters.length) {
+        for (let i = numArgs - 1; i >= argumentRegisters.length; i--) {
+            dispatch(node.arguments[i] as ts.Expression, output);
+            output.push(`    push rax`);
+            stackArgsPushed++;
+        }
+    }
 
     // align the stack to 16 bytes boundary before calling
-    if (numArgs % 2 !== 0) {
+    let alignmentPadding = 0;
+    if (stackArgsPushed % 2 !== 0) {
         output.push(`    sub rsp, 8`);
-        stackSpaceAllocated += 8;
+        alignmentPadding = 8;
     }
-
-    // eval and push args to the stack
-    for (let i = node.arguments.length - 1; i >= 0; i--) {
-        dispatch(node.arguments[i] as ts.Expression, output);
-        output.push(`    push rax`);
-    }
-    stackSpaceAllocated += numArgs * 8;
 
     // pop args into regs
     const numRegisterArgs = Math.min(numArgs, argumentRegisters.length);
-    for (let i = 0; i < numRegisterArgs; i++) {
-        output.push(`    pop ${argumentRegisters[i]}`);
+    for (let i = numRegisterArgs - 1; i >= 0; i--) {
+        dispatch(node.arguments[i] as ts.Expression, output);
+        output.push(`    mov ${argumentRegisters[i]}, rax`);
     }
+
+    // set RAX for variadic function
+    if (isVariadic) output.push(`    xor rax, rax`);
 
     // use PLT (procedure linkage table) for the call
     output.push(`    call ${functionName}@PLT`);
 
     // clean up the stack
-    const numStackArgs = Math.max(0, numArgs - argumentRegisters.length);
-    const cleanupBytes = numStackArgs * 8 + (numArgs % 2 !== 0 ? 8 : 0);
+    const cleanupBytes = stackArgsPushed * 8 + alignmentPadding;
 
     if (cleanupBytes > 0) {
         output.push(`    add rsp, ${cleanupBytes}`);
